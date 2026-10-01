@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Swift tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        run: swift --version
+      - name: Build (macOS host)
+        run: swift build
+      - name: Test (macOS host)
+        run: swift test
+      - name: Install watchOS platform if missing
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q watchOS; then
+            xcodebuild -downloadPlatform watchOS
+          fi
+      - name: Build for watchOS Simulator
+        run: |
+          xcodebuild build \
+            -scheme WristKit \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  example:
+    name: Example app
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Install watchOS platform if missing
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q watchOS; then
+            xcodebuild -downloadPlatform watchOS
+          fi
+      - name: Generate project
+        working-directory: Example
+        run: xcodegen generate
+      - name: Build for watchOS Simulator
+        run: |
+          xcodebuild build \
+            -project Example/WristDemo.xcodeproj \
+            -scheme WristDemo \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  screenshots:
+    name: README screenshots
+    if: github.event_name != 'pull_request'
+    needs: example
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: Example
+        run: xcodegen generate
+      - name: Capture screenshots (Apple Watch)
+        run: bash scripts/screenshots.sh WristDemo io.github.halilozel1903.WristDemo rings workout gauge picker
+      - name: Commit screenshots
+        run: |
+          git config user.name "Halil Özel"
+          git config user.email "halilozel1903@gmail.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+          else
+            git commit -m "Update README screenshots [skip ci]"
+            git push
+          fi
