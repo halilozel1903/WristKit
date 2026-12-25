@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/halilozel1903/WristKit/actions/workflows/ci.yml"><img src="https://github.com/halilozel1903/WristKit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white" alt="Swift 6.2">
+  <img src="https://img.shields.io/badge/Swift-6.2%2B-F05138?logo=swift&logoColor=white" alt="Swift 6.2 or newer">
   <img src="https://img.shields.io/badge/watchOS-11%2B-000000?logo=apple" alt="watchOS 11+">
   <img src="https://img.shields.io/badge/iOS%20%C2%B7%20macOS-18%2B%20%C2%B7%2015%2B-000000?logo=apple" alt="iOS 18+ and macOS 15+">
   <img src="https://img.shields.io/badge/SPM-compatible-brightgreen" alt="Swift Package Manager">
@@ -52,7 +52,7 @@ Or add it to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/halilozel1903/WristKit", from: "1.0.0")
+    .package(url: "https://github.com/halilozel1903/WristKit", from: "1.1.0")
 ]
 ```
 
@@ -246,7 +246,7 @@ Launch it with `-screenshot rings`, `workout`, `gauge` or `picker` to open the s
 
 ## Requirements
 
-- Xcode 26 or later (Swift 6.2 toolchain)
+- Xcode 26 or later (Swift 6.2 or newer); built and tested with Xcode 27 and Swift 6.4
 - watchOS 11+ (iOS 18+ and macOS 15+ are supported too)
 
 ## Contributing
